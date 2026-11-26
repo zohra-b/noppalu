@@ -10,6 +10,10 @@ type Statut = "repos" | "envoi" | "succes" | "erreur";
 export default function ContactPage() {
   const t = useTranslations("Contact");
 
+  const WHATSAPP_NUMERO = "221768663367";
+  const WHATSAPP_AFFICHAGE = "+221 76 866 33 67";
+  const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMERO}`;
+
   const [statut, setStatut] = useState<Statut>("repos");
   const [codeErreur, setCodeErreur] = useState("");
 
@@ -234,7 +238,7 @@ export default function ContactPage() {
                 <div role="alert" className="space-y-2 text-sm text-red-700">
                   <p>{messageErreur}</p>
                   <a
-                    href="https://wa.me/34637251773"
+                    href={WHATSAPP_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-medium underline underline-offset-4"
@@ -266,8 +270,8 @@ export default function ContactPage() {
 
                 <div>
                   <h3 className="font-semibold">{t("coordonnees.whatsapp")}</h3>
-                  <p className="mb-3">+221 76 866 33 67</p>
-                  <Button href="https://wa.me/221768663367" target="_blank">
+                  <p className="mb-3">{WHATSAPP_AFFICHAGE}</p>
+                  <Button href={WHATSAPP_URL} target="_blank">
                     {t("coordonnees.boutonWhatsapp")}
                   </Button>
                 </div>
