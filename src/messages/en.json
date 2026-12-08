@@ -17,13 +17,13 @@
   },
 
   "Accueil": {
-    "surtitre": "Casa Noppalu, guest house in Senegal",
+    "surtitre": "Casa Noppalu, guesthouse in Senegal",
     "titre": "Your pied-à-terre with a pool in Saly",
     "intro": "In Saly, in the residential neighborhood of Niakhnakhal, Casa Noppalu welcomes you in a simple and comfortable setting, far from large hotel complexes. Our three independent, air-conditioned studios, equipped with a kitchenette and Wi-Fi, offer you the freedom to organize your days at your own pace, while enjoying the pool, garden, and beach, accessible in a ten-minute walk.",
     "voirStudios": "Discover our studios",
     "photos": {
       "jardin1": "Tree-filled garden of Casa Noppalu in Saly",
-      "maison-depuis-terrasse": "Guest house viewed from the terrace",
+      "maison-depuis-terrasse": "Guesthouse viewed from the terrace",
       "jardin2": "Salamander in the Casa Noppalu garden",
       "jardin3": "Coffee in the shade of the mango tree in the garden",
       "bananier-terrasse-5": "Outdoor seating area to read or share a drink",
@@ -44,7 +44,7 @@
 
   "Contact": {
     "metaTitre": "Contact",
-    "metaDescription": "Contact Casa Noppalu, guest house in Saly (Senegal): availability, questions about our studios, and practical information.",
+    "metaDescription": "Contact Casa Noppalu, guesthouse in Saly (Senegal): availability, questions about our studios, and practical information.",
     "titre": "Contact",
     "intro": "Any question about Casa Noppalu or our studios? Write to us, and we will be happy to answer.",
     "formulaire": {
@@ -298,7 +298,7 @@
   },
 
   "Metadata": {
-    "titre": "Casa Noppalu | Guest house with a pool in Saly, Senegal",
+    "titre": "Casa Noppalu | Guesthouse with a pool in Saly, Senegal",
     "description": "Discover our three independent, air-conditioned studios in Saly, Niakhnakhal. Tree-filled garden, pool, and beach a ten-minute walk away."
   }
 }
