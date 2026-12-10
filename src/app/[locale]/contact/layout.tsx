@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import JsonLd from "@/components/JsonLd";
+import { hebergementJsonLd } from "@/lib/json-ld";
 import { metaPage } from "@/lib/seo";
 
 export async function generateMetadata({
@@ -24,10 +26,20 @@ export async function generateMetadata({
   };
 }
 
-export default function ContactLayout({
+export default async function ContactLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ locale: string }>;
 }) {
-  return children;
+  const { locale } = await params;
+  const donnees = await hebergementJsonLd(locale);
+
+  return (
+    <>
+      <JsonLd donnees={donnees} />
+      {children}
+    </>
+  );
 }
