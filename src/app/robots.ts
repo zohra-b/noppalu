@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BASE_URL } from "@/lib/seo";
 
 // Indique aux robots ce qu’ils peuvent explorer.
 //Ton fichier dit : « tout le site est autorisé, sauf /api/ ». La route /api/contact n’a aucun intérêt à être explorée.
@@ -9,8 +10,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: { 
       userAgent: "*", 
       allow: "/", 
-      disallow: "/api/",
-      disallow: "/admin" },
-    sitemap: "https://www.casanoppalu.com/sitemap.xml",
+      disallow: "/api/" },
+    sitemap: `${BASE_URL}/sitemap.xml`,
   };
 }

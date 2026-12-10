@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
 import { getBungalows } from "@/lib/data";
+import { BASE_URL } from "@/lib/seo";
 
 const base = "https://www.casanoppalu.com";
 
