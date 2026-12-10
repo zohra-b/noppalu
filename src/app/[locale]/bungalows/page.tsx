@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import BungalowInfos from "@/components/BungalowInfos";
 import Button from "@/components/Button";
 import { Link } from "@/i18n/navigation";
+import { metaPage } from "@/lib/seo";
 import { getBungalows, getReglages, texteLocalise } from "@/lib/data";
 import { photosDe } from "@/lib/photos";
 
@@ -14,9 +15,17 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Bungalows" });
+  const titre = t("metaTitre");
+  const description = t("metaDescription");
   return {
-    title: t("metaTitre"),
-    description: t("metaDescription"),
+    title: titre,
+    description,
+    ...metaPage({
+      locale,
+      chemin: "/bungalows",
+      titre: `${titre} | Casa Noppalu`,
+      description,
+    }),
   };
 }
 

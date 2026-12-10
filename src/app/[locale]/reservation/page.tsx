@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Button from "@/components/Button";
 import ReservationForm from "@/components/ReservationForm";
+import { metaPage } from "@/lib/seo";
 import {
   getBungalows,
   getReglages,
@@ -18,9 +19,17 @@ type Props = { params: Promise<{ locale: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Reservation" });
+  const titre = t("metaTitre");
+  const description = t("metaDescription");
   return {
-    title: t("metaTitre"),
-    description: t("metaDescription"),
+    title: titre,
+    description,
+    ...metaPage({
+      locale,
+      chemin: "/reservation",
+      titre: `${titre} | Casa Noppalu`,
+      description,
+    }),
   };
 }
 
