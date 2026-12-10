@@ -30,9 +30,10 @@ export default async function Home({
   const t = await getTranslations("Accueil");
 
   const photosAccueil = [
+    { src: "/images/jardin-piscine1.jpg", alt: t("photos.piscine1") },
     { src: "/images/jardin1.png", alt: t("photos.jardin1") },
     { src: "/images/jardin-maison-depuis-terrasse.jpg", alt: t("photos.maison-depuis-terrasse") },
-    { src: "/images/jardin-piscine1.jpg", alt: t("photos.piscine1") },
+   
     { src: "/images/jardin-piscine2.jpg", alt: t("photos.piscine2") },
     { src: "/images/jardin-piscine3.jpg", alt: t("photos.piscine3") },
 
