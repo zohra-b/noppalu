@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import BungalowInfos from "@/components/BungalowInfos";
 import Gallery from "@/components/Gallery";
 import Calendrier from "@/components/Calendrier";
+import { metaPage } from "@/lib/seo";
 import {
   getBungalow,
   getBungalows,
@@ -28,9 +29,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const bungalow = await getBungalow(slug);
   if (!bungalow || !bungalow.publie) return {};
   const t = await getTranslations({ locale, namespace: "Bungalows" });
+  const titre = t("metaTitreBungalow", { nom: bungalow.nom });
+  const description = texteLocalise(bungalow.resume, locale) || undefined;
   return {
-    title: t("metaTitreBungalow", { nom: bungalow.nom }),
-    description: texteLocalise(bungalow.resume, locale),
+    title: titre,
+    description,
+    ...metaPage({
+      locale,
+      chemin: `/bungalows/${slug}`,
+      titre: `${titre} | Casa Noppalu`,
+      description,
+    }),
   };
 }
 
