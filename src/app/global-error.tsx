@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import "./globals.css";
+import { ETABLISSEMENT, WHATSAPP_URL } from "@/lib/etablissement";
 
 export default function GlobalError({
   error,
@@ -34,13 +35,13 @@ export default function GlobalError({
               Réessayer
             </button>
             <a
-              href="mailto:contact@casanoppalu.com"
+              href={`mailto:${ETABLISSEMENT.email}`}
               className="font-medium text-green underline underline-offset-4"
             >
-              contact@casanoppalu.com
+              {ETABLISSEMENT.email}
             </a>
             <a
-              href="https://wa.me/34637251773"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="font-medium text-green underline underline-offset-4"

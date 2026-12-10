@@ -12,6 +12,7 @@ import Button from "@/components/Button";
 import Calendrier from "@/components/Calendrier";
 import { Link } from "@/i18n/navigation";
 import type { Periode } from "@/lib/data";
+import { WHATSAPP_URL } from "@/lib/etablissement";
 import { prixDuSejour, type Tarifs } from "@/lib/saisons";
 import {
   REGLES,
@@ -644,7 +645,7 @@ export default function ReservationForm({
                   )}
                 </p>
                 <a
-                  href="https://wa.me/34637251773"
+                  href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium underline underline-offset-4"
