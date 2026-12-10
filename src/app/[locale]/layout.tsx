@@ -6,6 +6,7 @@ import { routing } from "@/i18n/routing";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { getBungalows } from "@/lib/data";
+import { BASE_URL } from "@/lib/seo";
 import "../globals.css";
 
 export async function generateMetadata({
@@ -17,6 +18,7 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "Metadata" });
 
   return {
+    metadataBase: new URL(BASE_URL),
     title: {
       default: t("titre"),
       template: "%s | Casa Noppalu",
