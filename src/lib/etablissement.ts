@@ -13,7 +13,8 @@ export const ETABLISSEMENT = {
     pays: "SN",
   },
   gps: { latitude: 14.431296, longitude: -16.99658 },
-  mapsRequete: "Casa Noppalu Saly Senegal",
+  codePlus: "C2J3+G9 Saly, Sénégal", 
+  mapsFiche: "https://maps.app.goo.gl/qmLZMtrPUEyu8CBG6", 
   
   reseaux: {
     facebook: "https://www.facebook.com/CasaNoppalu",
@@ -23,6 +24,4 @@ export const ETABLISSEMENT = {
 
 export const WHATSAPP_URL = `https://wa.me/${ETABLISSEMENT.whatsapp.numero}`;
 
-const REQUETE_MAPS = encodeURIComponent(ETABLISSEMENT.mapsRequete);
-export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${REQUETE_MAPS}`;
-export const MAPS_EMBED_URL = `https://maps.google.com/maps?q=${REQUETE_MAPS}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+export const MAPS_EMBED_URL = `https://maps.google.com/maps?q=${encodeURIComponent(ETABLISSEMENT.codePlus)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;

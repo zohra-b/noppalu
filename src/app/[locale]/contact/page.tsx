@@ -6,7 +6,6 @@ import Button from "@/components/Button";
 import {
   ETABLISSEMENT,
   MAPS_EMBED_URL,
-  MAPS_URL,
   WHATSAPP_URL,
 } from "@/lib/etablissement";
 import { suggererEmail, validerEmail } from "@/lib/validation";
@@ -294,7 +293,7 @@ export default function ContactPage() {
                   {t("itineraire.titre")}
                 </h2>
                 <a
-                  href={MAPS_URL}
+                  href={ETABLISSEMENT.mapsFiche}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm font-medium text-green underline underline-offset-4"
