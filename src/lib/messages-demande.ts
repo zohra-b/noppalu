@@ -1,6 +1,6 @@
 import { enEuros, formaterEuros, formaterFcfa } from "@/lib/monnaie";
 import { estPlateforme, type OrigineDemande } from "@/lib/reservations-types";
-import { ETABLISSEMENT as E, WHATSAPP_URL } from "@/lib/etablissement";
+import { ETABLISSEMENT as E, MAPS_URL, WHATSAPP_URL } from "@/lib/etablissement";
 
 export type CoordonneesMessage = {
   wave: string | null;
@@ -33,8 +33,7 @@ type Generateur = {
 };
 
 const ADRESSE = `${E.adresse.rue}, ${E.adresse.quartier}, ${E.adresse.ville}`;
-const LIEN_MAPS =
-  "https://www.google.com/maps/search/?api=1&query=C2J3%2BF9W%20Mbour%20Senegal";
+const LIEN_MAPS = MAPS_URL;
 const LIEN_WHATSAPP = WHATSAPP_URL;
 
 const POLITIQUE_ANNULATION_FR =

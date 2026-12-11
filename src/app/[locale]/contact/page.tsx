@@ -3,16 +3,18 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import Button from "@/components/Button";
+import {
+  ETABLISSEMENT,
+  MAPS_EMBED_URL,
+  MAPS_URL,
+  WHATSAPP_URL,
+} from "@/lib/etablissement";
 import { suggererEmail, validerEmail } from "@/lib/validation";
 
 type Statut = "repos" | "envoi" | "succes" | "erreur";
 
 export default function ContactPage() {
   const t = useTranslations("Contact");
-
-  const WHATSAPP_NUMERO = "221768663367";
-  const WHATSAPP_AFFICHAGE = "+221 76 866 33 67";
-  const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMERO}`;
 
   const [statut, setStatut] = useState<Statut>("repos");
   const [codeErreur, setCodeErreur] = useState("");
@@ -261,16 +263,16 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold">{t("coordonnees.email")}</h3>
                   <a
-                    href="mailto:contact@casanoppalu.com"
+                    href={`mailto:${ETABLISSEMENT.email}`}
                     className="break-all text-green underline underline-offset-4"
                   >
-                    contact@casanoppalu.com
+                    {ETABLISSEMENT.email}
                   </a>
                 </div>
 
                 <div>
                   <h3 className="font-semibold">{t("coordonnees.whatsapp")}</h3>
-                  <p className="mb-3">{WHATSAPP_AFFICHAGE}</p>
+                  <p className="mb-3">{ETABLISSEMENT.whatsapp.affichage}</p>
                   <Button href={WHATSAPP_URL} target="_blank">
                     {t("coordonnees.boutonWhatsapp")}
                   </Button>
@@ -279,7 +281,8 @@ export default function ContactPage() {
                 <div>
                   <h3 className="font-semibold">{t("coordonnees.adresse")}</h3>
                   <p>Casa Noppalu</p>
-                  <p>Piste des Charrettes, Angle Serigne Falou - Saly Niakhnakhal</p>
+                  <p>{ETABLISSEMENT.adresse.rue} - {ETABLISSEMENT.adresse.quartier}{" "}{ETABLISSEMENT.adresse.ville}
+                    </p>
                 </div>
               </div>
             </section>
@@ -291,7 +294,7 @@ export default function ContactPage() {
                   {t("itineraire.titre")}
                 </h2>
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=C2J3%2BF9W%20Mbour%20Senegal"
+                  href={MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-sm font-medium text-green underline underline-offset-4"
@@ -302,7 +305,7 @@ export default function ContactPage() {
 
               <iframe
                 title={t("itineraire.carteTitre")}
-                src="https://maps.google.com/maps?q=C2J3%2BF9W%20Mbour%20Senegal&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                src={MAPS_EMBED_URL}
                 className="h-72 w-full border-0"
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
