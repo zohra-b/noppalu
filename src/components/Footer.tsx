@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { ETABLISSEMENT } from "@/lib/etablissement";
 
 export default function Footer() {
   const t = useTranslations("Footer");
@@ -25,7 +26,7 @@ export default function Footer() {
         {/* Bloc central : réseaux sociaux */}
          <div className="flex items-center justify-center gap-5">
           <a
-            href="https://www.facebook.com/CasaNoppalu"
+            href={ETABLISSEMENT.reseaux.facebook}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook Casa Noppalu"
@@ -43,7 +44,7 @@ export default function Footer() {
           </a>
 
           <a
-            href="https://www.instagram.com/casanoppalu/"
+            href={ETABLISSEMENT.reseaux.instagram}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Instagram Casa Noppalu"
