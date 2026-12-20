@@ -1,6 +1,6 @@
 # Casa Noppalu
 
-Site web de **Casa Noppalu**, maison d'hôtes de trois studios indépendants à Saly (Niakhnakhal), au Sénégal.
+Site web de **Casa Noppalu**, maison d'hôtes de trois studios indépendants à Saly (Niakhniakhal), au Sénégal.
 
 Le site présente les studios, affiche leurs disponibilités, reçoit des **demandes de réservation** et dispose d'un **espace d'administration** (`/admin`) pour traiter les demandes, gérer le calendrier et modifier le contenu. Il n'y a pas de paiement en ligne : le client paie manuellement (Wave, virement, PayPal) après acceptation de sa demande.
 

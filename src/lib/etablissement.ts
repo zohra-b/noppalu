@@ -8,7 +8,7 @@ export const ETABLISSEMENT = {
   },
   adresse: {
     rue: "Piste des Charrettes, angle Serigne Falou",
-    quartier: "Niakhnakhal",
+    quartier: "Niakhniakhal",
     ville: "Saly",
     pays: "SN",
   },
