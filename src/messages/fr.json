@@ -250,7 +250,9 @@
   "Gallery": {
     "precedente": "Photo précédente",
     "suivante": "Photo suivante",
-    "afficher": "Afficher la photo {numero}"
+    "afficher": "Afficher la photo {numero}",
+    "agrandir": "Agrandir la photo",
+    "fermer": "Fermer"
   },
 
   "BungalowPhotos": {
