@@ -33,30 +33,30 @@ export default async function Home({
     { src: "/images/jardin-piscine1.jpg", alt: t("photos.piscine1") },
     { src: "/images/jardin1.png", alt: t("photos.jardin1") },
     { src: "/images/jardin-maison-depuis-terrasse.jpg", alt: t("photos.maison-depuis-terrasse") },
-   
     { src: "/images/jardin-piscine2.jpg", alt: t("photos.piscine2") },
     { src: "/images/jardin-piscine3.jpg", alt: t("photos.piscine3") },
-
-       { src: "/images/jardin-pomelo.jpg", alt: t("photos.jardin-pomelo") },
-     { src: "/images/jardin-pergola2.jpg", alt: t("photos.jardin-pergola2") },
-
-
-
+    { src: "/images/jardin-pomelo.jpg", alt: t("photos.jardin-pomelo") },
+    { src: "/images/jardin-pergola2.jpg", alt: t("photos.jardin-pergola2") },
     { src: "/images/jardin2.jpg", alt: t("photos.jardin2") },
     { src: "/images/jardin-bambous.jpg", alt: t("photos.jardin-bambous") },
-
     { src: "/images/jardin-pergola1.jpg", alt: t("photos.jardin-pergola1") },
     { src: "/images/jardin-pergola4.jpg", alt: t("photos.jardin-pergola4") },
-
     { src: "/images/jardin3.jpg", alt: t("photos.jardin3") },
-    
-     { src: "/images/jardin-bananier-terrasse-5.jpg", alt: t("photos.bananier-terrasse-5") },
-
-     { src: "/images/jardin5.jpg", alt: t("photos.jardin5") },
-
+    { src: "/images/jardin-bananier-terrasse-5.jpg", alt: t("photos.bananier-terrasse-5") },
+    { src: "/images/jardin5.jpg", alt: t("photos.jardin5") },
     { src: "/images/jardin4.jpg", alt: t("photos.jardin4") },
     { src: "/images/porte-exterieure-ext.jpg", alt: t("photos.porte-exterieure-ext") },
     { src: "/images/plage-coucher-de-soleil.jpg", alt: t("photos.plage") },
+  ];
+
+  // Texte sous le carrousel : un intertitre et un ou plusieurs paragraphes
+  const sections = [
+    { titre: t("studiosTitre"), paragraphes: [t("studiosTexte")] },
+    { titre: t("jardinTitre"), paragraphes: [t("jardinTexte")] },
+    {
+      titre: t("situationTitre"),
+      paragraphes: [t("situationTexte"), t("aeroportTexte")],
+    },
   ];
 
   return (
@@ -81,8 +81,29 @@ export default async function Home({
         </div>
         <div className="mx-auto w-fit grid items-center">
           <Button href="/bungalows" className="mt-5">
-              {t("voirStudios")}
-            </Button>
+            {t("voirStudios")}
+          </Button>
+        </div>
+      </section>
+
+      <section className="px-6 pb-16 md:px-12">
+        <div className="mx-auto max-w-3xl space-y-10 text-[#222222]">
+          {sections.map((section) => (
+            <div key={section.titre}>
+              <h2 className="mb-3 font-serif text-2xl text-[#2F6036]">
+                {section.titre}
+              </h2>
+              <div className="space-y-4">
+                {section.paragraphes.map((paragraphe) => (
+                  <p key={paragraphe} className="leading-7">
+                    {paragraphe}
+                  </p>
+                ))}
+              </div>
+            </div>
+          ))}
+
+          <p className="pt-4 italic font-medium leading-7">{t("conclusion")}</p>
         </div>
       </section>
     </main>

@@ -19,7 +19,15 @@
   "Accueil": {
     "surtitre": "Casa Noppalu, casa de huéspedes en Senegal",
     "titre": "Tu refugio privado con piscina en Saly",
-    "intro": "En Saly, en la zona residencial de Niakhniakhal, Casa Noppalu te recibe en un entorno sencillo y cómodo, lejos de los grandes complejos hoteleros. Nuestros tres estudios independientes y climatizados, equipados con cocina americana y Wi-Fi, te ofrecen la libertad de organizar tus días a tu ritmo, mientras disfrutas de la piscina, el jardín y la playa, accesible a diez minutos a pie.",
+    "intro": "En Saly, en el barrio residencial de Niakhniakhal, Casa Noppalu te recibe en un ambiente tranquilo y acogedor, lejos del bullicio de los grandes complejos hoteleros. Noppalu, en wolof, significa «descansar»: una promesa que cobra todo su sentido en esta casa de huéspedes, donde la sencillez, la comodidad y la convivencia se dan la mano, y donde puedes tomarte el tiempo para disfrutar plenamente de tu estancia.",
+    "studiosTitre": "Estudios independientes en Saly",
+    "studiosTexte": "Casa Noppalu se compone de tres estudios independientes, pensados para dos personas. Con aire acondicionado, kitchenette y wifi, reúnen la comodidad y lo esencial para una estancia agradable en Senegal. Cada estudio tiene su propio espacio, en un entorno sencillo y acogedor, ideal para disfrutar de unas vacaciones en pareja en la Petite Côte.",
+    "jardinTitre": "Jardín y piscina",
+    "jardinTexte": "En el exterior, el jardín y la piscina prolongan de forma natural este ambiente de relajación. Allí encontrarás diversos rincones a la sombra, como nuestra amplia pérgola, donde podrás sentarte a leer, charlar o simplemente tumbarte en una tumbona… Tantos pequeños placeres que conforman el encanto de las vacaciones. Y cuando te apetezca ir al mar, la playa está a unos diez minutos a pie.",
+    "situationTitre": "Entre Mbour y Saly",
+    "situationTexte": "Situada a medio camino entre Mbour, ciudad comercial y animada, y el centro de Saly, más turístico, Casa Noppalu te permite descubrir los alrededores y, a la vuelta, recuperar la calma y la tranquilidad del lugar.",
+    "aeroportTexte": "El aeropuerto internacional Blaise Diagne (AIBD) se encuentra a unos 35 kilómetros. Para facilitar tu llegada, se puede organizar un traslado si lo solicitas.",
+    "conclusion": "Para unos días de vacaciones o una estancia más larga, en pareja, con amigos o en solitario, Casa Noppalu te ofrece mucho más que un simple alojamiento en Saly: un lugar acogedor y cercano donde disfrutar sin más del momento presente.",
     "voirStudios": "Descubre nuestros estudios",
     "photos": {
       "jardin1": "Jardín arbolado de Casa Noppalu en Saly",
@@ -108,6 +116,9 @@
     "descriptionTitre": "Descripción",
     "decouvrir": "Descubrir este estudio",
     "bientot": "Próximamente",
+    "faitMainTitre" : "Hecho a mano, en Saly",
+    "faitMainTexte" : "En Casa Noppalu, casi todo está hecho a mano y cuenta una historia local. Las sábanas de nuestros estudios son de thioup, un tejido teñido artesanalmente por una joven diseñadora de la región. Los muebles, de metal o de madera de demb, han sido fabricados por artesanos del barrio. La pérgola, al igual que las mesas y las esculturas que decoran el jardín, son creaciones propias, diseñadas y realizadas por el anfitrión.",
+    "faitMainFin" : "Todas estas piezas únicas, elaboradas con esmero, confieren a Casa Noppalu su carácter singular y dan testimonio de nuestro apego al trabajo hecho a mano.",
     "reserver": "Ver disponibilidad y reservar",
     "photoAlt": "Estudio {nom}",
     "items": {

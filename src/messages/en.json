@@ -19,7 +19,15 @@
   "Accueil": {
     "surtitre": "Casa Noppalu, guesthouse in Senegal",
     "titre": "Your private retreat with a pool in Saly",
-    "intro": "In Saly, in the residential neighborhood of Niakhniakhal, Casa Noppalu welcomes you in a simple and comfortable setting, far from large hotel complexes. Our three independent, air-conditioned studios, equipped with a kitchenette and Wi-Fi, offer you the freedom to organize your days at your own pace, while enjoying the pool, garden, and beach, accessible in a ten-minute walk.",
+    "intro": "In Saly, in the residential neighbourhood of Niakhniakhal, Casa Noppalu welcomes you to a peaceful and cosy setting, far from the hustle and bustle of large hotel complexes. In Wolof, ‘Noppalu’ means ‘to rest’. A promise that truly comes to life in this intimate guesthouse, where simplicity, comfort and a warm atmosphere come together, and where you can take the time to make the most of your stay.",
+    "studiosTitre": "Independent studios in Saly",
+    "studiosTexte": "Casa Noppalu is made up of three independent studios, each designed for two guests. Air-conditioned and equipped with a kitchenette and Wi-Fi, they offer comfort and all the essentials for an enjoyable stay in Senegal. Each studio has its own living space, in a simple, friendly setting, ideal for a holiday for two on the Petite Côte.",
+    "jardinTitre": "Garden and swimming pool",
+    "jardinTexte": "Outside, the garden and swimming pool naturally extend this relaxing atmosphere. You’ll find a variety of shaded areas, such as our spacious pergola, where you can settle down to read, chat or simply laze about on a sun lounger… All those little pleasures that make a holiday so charming. And when you feel like heading to the sea, the beach is just a ten-minute walk away.Between Mbour and Saly",
+    "situationTitre": "Between Mbour and Saly",
+    "situationTexte": "Situated halfway between Mbour, a bustling commercial town, and the centre of Saly, which is more touristy, Casa Noppalu allows you to explore the surrounding area, whilst returning to the peace and tranquillity of the property.",
+    "aeroportTexte": "Blaise-Diagne International Airport (AIBD) is approximately 35 kilometres away. To make your arrival easier, a transfer can be arranged on request.",
+    "conclusion": "Whether you’re here for a few days’ holiday or a longer stay, as a couple, with friends or on your own, Casa Noppalu offers you much more than just accommodation in Saly: a warm and welcoming place where you can simply savour the moment.",
     "voirStudios": "Discover our studios",
     "photos": {
       "jardin1": "Tree-filled garden of Casa Noppalu in Saly",
@@ -108,6 +116,9 @@
     "descriptionTitre": "Description",
     "decouvrir": "Discover this studio",
     "bientot": "Coming soon",
+    "faitMainTitre" : "Handcrafted in Saly",
+    "faitMainTexte" : "At Casa Noppalu, almost everything is handmade and tells a local story. The bed linen in our studios is made from thioup, a fabric hand-dyed by a young designer. The furniture, made from metal or dimb and  vene woods, has been handmade by local artisans. The pergola, along with the tables and sculptures that adorn the garden, are all original creations, designed and crafted by the host himself.",
+    "faitMainFin" : "These unique pieces, shaped with care, give Casa Noppalu its distinctive character and reflect reflect our passion for the handmade.",
     "reserver": "See availability and book",
     "photoAlt": "Studio {nom}",
     "items": {

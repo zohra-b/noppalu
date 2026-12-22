@@ -120,6 +120,18 @@ export default async function BungalowsPage({ params }: Props) {
           )}
         </section>
 
+         <section className="mb-10">
+          <h2 className="mb-3 font-serif text-2xl text-[#2F6036]">
+            {t("faitMainTitre")}
+          </h2>
+          <p className="mb-4 text-pretty leading-7 md:text-justify md:hyphens-auto">
+            {t("faitMainTexte")}
+          </p>
+          <p className="text-pretty leading-7 md:text-justify md:hyphens-auto">
+            {t("faitMainFin")}
+          </p>
+        </section>
+
         <BungalowInfos
           equipements={communs}
           tarifs={reglages.afficherPrix ? reglages.tarifs : null}
