@@ -5,6 +5,7 @@ import {
   type MoyenPaiement,
   type OrigineDemande,
 } from "@/lib/reservations-types";
+import { finDeLaVeille, integralRequis } from "@/lib/acompte.ts";
 
 export { LIBELLES_SOURCE } from "@/lib/blocages-types";
 
@@ -12,6 +13,7 @@ export type StatutDemande =
   | "nouvelle"
   | "acceptee"
   | "en_attente_paiement"
+  | "acompte_recu"
   | "payee"
   | "refusee"
   | "expiree";
@@ -32,6 +34,11 @@ export type Demande = {
   statut: StatutDemande;
   origine: OrigineDemande;
   moyenPaiement: MoyenPaiement | null;
+  acompte: number | null;
+  acompteLe: string | null;
+  acompteMoyen: MoyenPaiement | null;
+  acompteConfirmationLe: string | null;
+  rappelSoldeLe: string | null;
   accepteeLe: string | null;
   payeeLe: string | null;
   confirmationEnvoyeeLe: string | null;
@@ -58,10 +65,15 @@ type Ligne = {
   paid_at: string | null;
   confirmation_sent_at: string | null;
   reminder_sent_at: string | null;
+  deposit_amount: number | null;
+  deposit_paid_at: string | null;
+  deposit_method: MoyenPaiement | null;
+  deposit_confirmation_sent_at: string | null;
+  balance_reminder_sent_at: string | null;
 };
 
 const COLONNES =
-  "id, created_at, bungalow_slug, start_date, end_date, guests, guest_name, email, phone, message, locale, estimated_total, status, origin, payment_method, accepted_at, paid_at, confirmation_sent_at, reminder_sent_at";
+  "id, created_at, bungalow_slug, start_date, end_date, guests, guest_name, email, phone, message, locale, estimated_total, status, origin, payment_method, accepted_at, paid_at, confirmation_sent_at, reminder_sent_at, deposit_amount, deposit_paid_at, deposit_method, deposit_confirmation_sent_at, balance_reminder_sent_at";
 
 function versDemande(l: Ligne): Demande {
   return {
@@ -84,6 +96,11 @@ function versDemande(l: Ligne): Demande {
     payeeLe: l.paid_at,
     confirmationEnvoyeeLe: l.confirmation_sent_at,
     rappelEnvoyeLe: l.reminder_sent_at,
+    acompte: l.deposit_amount,
+    acompteLe: l.deposit_paid_at,
+    acompteMoyen: l.deposit_method,
+    acompteConfirmationLe: l.deposit_confirmation_sent_at,
+    rappelSoldeLe: l.balance_reminder_sent_at,
   };
 }
 
@@ -150,9 +167,11 @@ export const DELAI_PAIEMENT_HEURES = 72;
 
 /** Heure limite de paiement d'une réservation acceptée, ou null si aucun délai ne s'applique. */
 export function echeancePaiement(d: Demande): Date | null {
-  if (d.statut !== "acceptee" && d.statut !== "en_attente_paiement") return null;
   if (!aDelaiPaiement(d.origine)) return null;
+  if (d.statut === "acompte_recu") return finDeLaVeille(d.arrivee);
+  if (d.statut !== "acceptee" && d.statut !== "en_attente_paiement") return null;
   if (!d.accepteeLe) return null;
+  if (integralRequis(d.arrivee, d.accepteeLe)) return finDeLaVeille(d.arrivee);
   return new Date(
     new Date(d.accepteeLe).getTime() + DELAI_PAIEMENT_HEURES * 3_600_000,
   );
@@ -173,6 +192,7 @@ export const LIBELLES_STATUT: Record<StatutDemande, string> = {
   payee: "Payée",
   refusee: "Refusée",
   expiree: "Annulée",
+  acompte_recu: "Acompte reçu"
 };
 
 export const CLASSES_STATUT: Record<StatutDemande, string> = {
@@ -182,6 +202,7 @@ export const CLASSES_STATUT: Record<StatutDemande, string> = {
   payee: "bg-[#2F6036] text-white",
   refusee: "bg-[#8B3017]/15 text-[#8B3017]",
   expiree: "bg-gray-200 text-gray-600",
+  acompte_recu: "bg-[#2F6036]/30 text-[#222222]"
 };
 
 const formatDate = new Intl.DateTimeFormat("fr", {
@@ -233,7 +254,7 @@ export async function reclamerRappels(
   const { data, error } = await createAdminClient()
     .from("booking_requests")
     .update({ reminder_sent_at: new Date().toISOString() })
-    .in("status", ["acceptee", "en_attente_paiement", "payee"])
+    .in("status", ["acceptee", "en_attente_paiement", "acompte_recu","payee"])
     .gte("start_date", aujourdhui)
     .lte("start_date", jusqua)
     .is("reminder_sent_at", null)

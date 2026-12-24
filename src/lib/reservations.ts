@@ -91,12 +91,13 @@ export function correspond(
     case "a-traiter":
       return s === "nouvelle";
     case "a-encaisser":
-      return s === "acceptee" || s === "en_attente_paiement";
+      return s === "acceptee" || s === "en_attente_paiement" || s === "acompte_recu";
     case "a-venir":
       return (
         (s === null ||
           s === "acceptee" ||
           s === "en_attente_paiement" ||
+          s === "acompte_recu" ||
           s === "payee") &&
         l.depart >= aujourdhui
       );
@@ -104,7 +105,7 @@ export function correspond(
       return (
         s === "refusee" ||
         s === "expiree" ||
-        ((s === null || s === "payee") && l.depart < aujourdhui)
+        ((s === null || s === "payee" || s === "acompte_recu") && l.depart < aujourdhui)
       );
     case "toutes":
       return true;

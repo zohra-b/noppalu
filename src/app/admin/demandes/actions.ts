@@ -7,9 +7,11 @@ import { envoyerConfirmationPaiement } from "@/lib/emails-demande";
 import {
   MOYENS_PAIEMENT,
   confirmationAutomatique,
+  aDelaiPaiement
 } from "@/lib/reservations-types";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireAdmin } from "@/lib/supabase/session";
+import { integralRequis, montantAcompte } from "@/lib/acompte";
 
 export type EtatAction = {
   erreur?: string;
@@ -19,7 +21,7 @@ export type EtatAction = {
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ACTIONS = ["accepter", "refuser", "payee", "annuler", "renvoyer"];
+const ACTIONS = ["accepter", "refuser", "payee", "annuler", "renvoyer", "acompte"];
 
 type ErreurBase = { code?: string; message?: string };
 
@@ -81,7 +83,7 @@ export async function traiterDemande(
       const { error } = await admin.rpc("accepter_demande", { p_id: id });
       if (error) return { erreur: messageErreur(error) };
       ok =
-        "Demande acceptée : les dates sont bloquées. Envoyez maintenant le message d'acceptation au client (délai de paiement : 72 h).";
+        "Demande acceptée : les dates sont bloquées. Envoyez maintenant le message d'acceptation au client (acompte de 30 % sous 72 h, ou totalité si l'arrivée est dans 3 jours ou moins).";
     } else if (action === "annuler") {
       const { error } = await admin.rpc("annuler_demande", { p_id: id });
       if (error) return { erreur: messageErreur(error) };
@@ -100,6 +102,36 @@ export async function traiterDemande(
       }
       ok =
         "Demande refusée. Pensez à prévenir le client avec le message préparé sur cette page.";
+        } else if (action === "acompte") {
+      const d = await getDemande(id);
+      if (
+        !d ||
+        !d.estimation ||
+        !d.accepteeLe ||
+        !aDelaiPaiement(d.origine) ||
+        integralRequis(d.arrivee, d.accepteeLe)
+      ) {
+        return { erreur: "Pas d'acompte possible pour cette réservation." };
+      }
+      const moyenBrut = String(formData.get("moyen") ?? "");
+      const { data, error } = await admin
+        .from("booking_requests")
+        .update({
+          status: "acompte_recu",
+          deposit_amount: montantAcompte(d.estimation),
+          deposit_paid_at: new Date().toISOString(),
+          deposit_method: (MOYENS_PAIEMENT as string[]).includes(moyenBrut)
+            ? moyenBrut
+            : null,
+        })
+        .eq("id", id)
+        .in("status", ["acceptee", "en_attente_paiement","acompte_recu"])
+        .select("id");
+      if (error) return { erreur: messageErreur(error) };
+      if (!data || data.length === 0) {
+        return { erreur: "Cette demande a déjà été traitée. Rechargez la page." };
+      }
+      ok = "Acompte enregistré.";
     } else if (action === "payee") {
       const moyenBrut = String(formData.get("moyen") ?? "");
       const moyen = (MOYENS_PAIEMENT as string[]).includes(moyenBrut)

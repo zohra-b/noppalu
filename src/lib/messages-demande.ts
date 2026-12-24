@@ -150,8 +150,8 @@ const fr: Generateur = {
     const plateforme = estPlateforme(d.origine);
 
     const premier = plateforme
-      ? "Merci pour votre réservation ! On est ravis de vous accueillir à Saly !"
-      : "Bien reçu, merci ! Votre paiement est arrivé et votre réservation est confirmée. On est ravis de vous accueillir à Saly !";
+      ? "Merci pour votre réservation ! Nous sommes ravis de vous accueillir à Saly !"
+      : "Bien reçu, merci ! Votre paiement est arrivé et votre réservation est confirmée. Nous sommes ravis de vous accueillir à Saly !";
 
     const paragraphes = [
       salutation(d.nom, locale),

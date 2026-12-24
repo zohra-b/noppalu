@@ -18,6 +18,7 @@ type Props = {
   statut: string;
   datesLibres: boolean;
   email: string | null;
+  acompte: number | null;
   envoiAuto: boolean; // un e-mail de confirmation partira-t-il tout seul ?
 };
 
@@ -26,6 +27,7 @@ export default function BoutonsDemande({
   statut,
   datesLibres,
   email,
+  acompte,
   envoiAuto,
 }: Props) {
   const [etat, action, enCours] = useActionState<EtatAction, FormData>(
@@ -69,7 +71,7 @@ export default function BoutonsDemande({
         </div>
       )}
 
-      {acceptee && (
+      {(acceptee || statut === "acompte_recu") && (
         <>
           <p className="text-sm text-gray-600">
             Dates bloquées. Enregistrez le paiement (
@@ -92,6 +94,20 @@ export default function BoutonsDemande({
                 </option>
               ))}
             </select>
+                        
+              {acceptee && acompte !== null && (
+              <button
+                type="submit"
+                name="action"
+                value="acompte"
+                disabled={enCours}
+                onClick={confirmer(`Enregistrer l'acompte de ${acompte} FCFA ?`)}
+                className={PRIMAIRE}
+              >
+                Acompte reçu
+              </button>
+            )}
+
             <button
               type="submit"
               name="action"
@@ -104,7 +120,7 @@ export default function BoutonsDemande({
               )}
               className={PRIMAIRE}
             >
-              Paiement reçu
+              {statut === "acompte_recu" ? "Solde reçu" : "Totalité reçue"}
             </button>
             <button
               type="submit"

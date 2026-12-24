@@ -1,0 +1,60 @@
+begin;
+
+alter table public.booking_requests
+  add column deposit_amount integer check (deposit_amount >= 0),
+  add column deposit_paid_at timestamptz,
+  add column deposit_method text
+    check (deposit_method in ('wave','virement','paypal','especes','autre')),
+  add column deposit_confirmation_sent_at timestamptz,
+  add column balance_reminder_sent_at timestamptz;
+
+alter table public.booking_requests
+  drop constraint booking_requests_status_check,
+  add constraint booking_requests_status_check check (status in
+    ('nouvelle','acceptee','en_attente_paiement','acompte_recu',
+     'payee','refusee','expiree'));
+
+create or replace function public.annuler_demande(p_id uuid)
+returns void language plpgsql set search_path to '' as $function$
+declare
+  d public.booking_requests%rowtype;
+begin
+  select * into d from public.booking_requests where id = p_id for update;
+  if not found then raise exception 'demande_introuvable'; end if;
+  if d.status not in ('acceptee','en_attente_paiement','acompte_recu','payee') then
+    raise exception 'statut_invalide';
+  end if;
+
+  delete from public.availability_blocks where request_id = d.id;
+  update public.booking_requests set status = 'expiree' where id = d.id;
+end;
+$function$;
+
+create or replace function public.modifier_dates_reservation(
+  p_id uuid, p_debut date, p_fin date, p_montant integer default null)
+returns void language plpgsql set search_path to '' as $function$
+declare
+  d public.booking_requests%rowtype;
+begin
+  select * into d from public.booking_requests where id = p_id for update;
+  if not found then raise exception 'demande_introuvable'; end if;
+  if d.status not in ('acceptee','en_attente_paiement','acompte_recu','payee') then
+    raise exception 'statut_invalide';
+  end if;
+
+  update public.availability_blocks
+  set start_date = p_debut, end_date = p_fin
+  where request_id = p_id;
+  if not found then raise exception 'blocage_introuvable'; end if;
+
+  update public.booking_requests
+  set start_date = p_debut,
+      end_date = p_fin,
+      estimated_total = coalesce(p_montant, estimated_total),
+      reminder_sent_at = null,
+      balance_reminder_sent_at = null
+  where id = p_id;
+end;
+$function$;
+
+commit;

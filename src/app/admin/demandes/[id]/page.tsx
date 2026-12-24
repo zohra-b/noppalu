@@ -38,6 +38,7 @@ import EnteteAdmin from "../../EnteteAdmin";
 import BoutonsDemande from "./BoutonsDemande";
 import CopierMessage from "./CopierMessage";
 import ModifierDates from "./ModifierDates";
+import { integralRequis, montantAcompte } from "@/lib/acompte";
 
 export const metadata: Metadata = { title: "Demande" };
 
@@ -103,16 +104,24 @@ export default async function DemandePage({
   const acceptee =
     demande.statut === "acceptee" || demande.statut === "en_attente_paiement";
   const payee = demande.statut === "payee";
+  const acompteRecu = demande.statut === "acompte_recu";
+  const acompteDu =
+    acceptee &&
+    !plateforme &&
+    demande.estimation &&
+    demande.accepteeLe &&
+    !integralRequis(demande.arrivee, demande.accepteeLe)
+      ? montantAcompte(demande.estimation)
+      : null;
   const refusee = demande.statut === "refusee";
   const annulee = demande.statut === "expiree";
   const aUnMessage = acceptee || payee || refusee || annulee;
-  const etaitPayee = demande.payeeLe !== null;
-
+  const etaitPayee = demande.payeeLe !== null || demande.acompteLe !== null;
   const paiement = acceptee ? await getCoordonneesPaiement() : null;
   const echeance = echeancePaiement(demande);
   const enRetard = delaiDepasse(demande);
   // Dates et montant modifiables tant que la réservation est acceptée ou payée
-  const modifiable = acceptee || payee;
+  const modifiable = acceptee || acompteRecu || payee;
   const reglages = modifiable ? await getReglages().catch(() => null) : null;
 
   const nuits = nombreNuits(demande.arrivee, demande.depart);
@@ -204,7 +213,7 @@ export default async function DemandePage({
             Traiter la demande
           </h2>
 
-          {acceptee &&
+          {(acceptee || acompteRecu) &&
             (echeance ? (
               enRetard ? (
                 <p className="mb-2 text-sm font-medium text-red-700">
@@ -214,7 +223,12 @@ export default async function DemandePage({
                 </p>
               ) : (
                 <p className="mb-2 text-sm">
-                  Paiement attendu avant le{" "}
+                                    {acompteRecu
+                    ? "Solde attendu"
+                    : acompteDu !== null
+                      ? `Acompte de ${formaterMontantDouble(acompteDu)} attendu`
+                      : "Paiement intégral attendu"}{" "}
+                  avant le{" "}
                   {formaterDateHeure(echeance.toISOString())}.
                 </p>
               )
@@ -223,6 +237,17 @@ export default async function DemandePage({
                 Paiement à encaisser (à l&apos;arrivée ou par un autre moyen).
               </p>
             ))}
+
+          {acompteRecu && demande.acompte !== null && demande.estimation !== null && (
+            <p className="mb-2 text-sm font-medium">
+              Acompte reçu : {formaterMontantDouble(demande.acompte)}. Solde
+              restant :{" "}
+              {formaterMontantDouble(
+                Math.max(0, demande.estimation - demande.acompte),
+              )}
+              .
+            </p>
+          )}
 
           {payee && demande.payeeLe && (
             <p className="mb-2 text-sm">
@@ -253,6 +278,7 @@ export default async function DemandePage({
             datesLibres={datesLibres}
             email={demande.email}
             envoiAuto={envoiAuto}
+            acompte={acompteDu}
           />
         </section>
 
