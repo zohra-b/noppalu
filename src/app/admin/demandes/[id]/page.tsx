@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { integralRequis, montantAcompte } from "@/lib/acompte";
 import { getBungalows, getReglages } from "@/lib/data";
 import {
   CLASSES_STATUT,
@@ -38,7 +39,8 @@ import EnteteAdmin from "../../EnteteAdmin";
 import BoutonsDemande from "./BoutonsDemande";
 import CopierMessage from "./CopierMessage";
 import ModifierDates from "./ModifierDates";
-import { integralRequis, montantAcompte } from "@/lib/acompte";
+import { soldeARappeler } from "@/lib/rappels";
+import RappelSolde from "./RappelSolde";
 
 export const metadata: Metadata = { title: "Demande" };
 
@@ -103,21 +105,31 @@ export default async function DemandePage({
 
   const acceptee =
     demande.statut === "acceptee" || demande.statut === "en_attente_paiement";
-  const payee = demande.statut === "payee";
   const acompteRecu = demande.statut === "acompte_recu";
-  const acompteDu =
-    acceptee &&
-    !plateforme &&
-    demande.estimation &&
-    demande.accepteeLe &&
-    !integralRequis(demande.arrivee, demande.accepteeLe)
-      ? montantAcompte(demande.estimation)
-      : null;
+  const payee = demande.statut === "payee";
   const refusee = demande.statut === "refusee";
   const annulee = demande.statut === "expiree";
-  const aUnMessage = acceptee || payee || refusee || annulee;
+  const aUnMessage = acceptee || acompteRecu || payee || refusee || annulee;
   const etaitPayee = demande.payeeLe !== null || demande.acompteLe !== null;
-  const paiement = acceptee ? await getCoordonneesPaiement() : null;
+
+  // À 3 jours ou moins de l'arrivée, on demande la totalité
+  const integral = demande.accepteeLe
+    ? integralRequis(demande.arrivee, demande.accepteeLe)
+    : false;
+  const acompteDu =
+    acceptee && !plateforme && demande.estimation && demande.accepteeLe && !integral
+      ? montantAcompte(demande.estimation)
+      : null;
+  const solde =
+    acompteRecu && demande.acompte !== null && demande.estimation !== null
+      ? {
+          acompte: demande.acompte,
+          reste: Math.max(0, demande.estimation - demande.acompte),
+        }
+      : null;
+
+  const paiement =
+    acceptee || acompteRecu ? await getCoordonneesPaiement() : null;
   const echeance = echeancePaiement(demande);
   const enRetard = delaiDepasse(demande);
   // Dates et montant modifiables tant que la réservation est acceptée ou payée
@@ -137,13 +149,18 @@ export default async function DemandePage({
     voyageurs: demande.voyageurs,
     montantFcfa: demande.estimation,
     origine,
+    integral,
+    solde,
   };
 
   // Message prérempli selon l'avancement de la réservation
   const message = acceptee
     ? messageAcceptation({ ...donneesMessage, paiement }, demande.langue)
-    : payee
-      ? messageConfirmation({ ...donneesMessage, paiement: null }, demande.langue)
+    : payee || acompteRecu
+      ? messageConfirmation(
+          { ...donneesMessage, paiement: payee ? null : paiement },
+          demande.langue,
+        )
       : refusee
         ? messageRefus({ ...donneesMessage, paiement: null }, demande.langue)
         : annulee
@@ -166,7 +183,7 @@ export default async function DemandePage({
     ? plateforme
       ? "Message de paiement"
       : "Message d'acceptation"
-    : payee
+    : payee || acompteRecu
       ? "Message de confirmation"
       : refusee
         ? "Message de refus"
@@ -223,13 +240,12 @@ export default async function DemandePage({
                 </p>
               ) : (
                 <p className="mb-2 text-sm">
-                                    {acompteRecu
+                  {acompteRecu
                     ? "Solde attendu"
                     : acompteDu !== null
                       ? `Acompte de ${formaterMontantDouble(acompteDu)} attendu`
                       : "Paiement intégral attendu"}{" "}
-                  avant le{" "}
-                  {formaterDateHeure(echeance.toISOString())}.
+                  avant le {formaterDateHeure(echeance.toISOString())}.
                 </p>
               )
             ) : (
@@ -238,14 +254,13 @@ export default async function DemandePage({
               </p>
             ))}
 
-          {acompteRecu && demande.acompte !== null && demande.estimation !== null && (
+          {solde && (
             <p className="mb-2 text-sm font-medium">
-              Acompte reçu : {formaterMontantDouble(demande.acompte)}. Solde
-              restant :{" "}
-              {formaterMontantDouble(
-                Math.max(0, demande.estimation - demande.acompte),
-              )}
-              .
+              Acompte reçu : {formaterMontantDouble(solde.acompte)}
+              {demande.acompteMoyen
+                ? ` (${LIBELLES_PAIEMENT[demande.acompteMoyen]})`
+                : ""}
+              . Solde restant : {formaterMontantDouble(solde.reste)}.
             </p>
           )}
 
@@ -258,16 +273,24 @@ export default async function DemandePage({
               .
             </p>
           )}
-          {payee && envoiAuto && (
+          {(payee || acompteRecu) && envoiAuto && (
             <p
               className={`mb-2 text-sm ${
-                demande.confirmationEnvoyeeLe
+                (acompteRecu
+                  ? demande.acompteConfirmationLe
+                  : demande.confirmationEnvoyeeLe)
                   ? "text-green"
                   : "font-medium text-[#8B3017]"
               }`}
             >
-              {demande.confirmationEnvoyeeLe
-                ? `Confirmation envoyée au client le ${formaterDateHeure(demande.confirmationEnvoyeeLe)}.`
+              {(acompteRecu
+                ? demande.acompteConfirmationLe
+                : demande.confirmationEnvoyeeLe)
+                ? `Confirmation envoyée au client le ${formaterDateHeure(
+                    (acompteRecu
+                      ? demande.acompteConfirmationLe
+                      : demande.confirmationEnvoyeeLe)!,
+                  )}.`
                 : "La confirmation n'a pas encore été envoyée au client."}
             </p>
           )}
@@ -281,6 +304,20 @@ export default async function DemandePage({
             acompte={acompteDu}
           />
         </section>
+        
+                {solde && solde.reste > 0 && (
+          <RappelSolde
+            aEnvoyer={soldeARappeler(demande, aujourdhuiSenegal())}
+            langue={demande.langue}
+            nom={demande.nom}
+            studio={studio}
+            arrivee={demande.arrivee}
+            reste={solde.reste}
+            paiement={paiement}
+            email={demande.email}
+            whatsapp={whatsapp}
+          />
+        )}
 
         {modifiable && (
           <ModifierDates
@@ -345,6 +382,7 @@ export default async function DemandePage({
             )}
           </dl>
         </section>
+
         {demande.message && (
           <section className={CARTE}>
             <h2 className="mb-2 text-sm font-semibold text-green">
@@ -355,6 +393,7 @@ export default async function DemandePage({
             </p>
           </section>
         )}
+
         <section className={CARTE}>
           <h2 className="mb-1 text-sm font-semibold text-green">Client</h2>
           <dl className="divide-y divide-[#C6B06B]/40">
@@ -420,15 +459,15 @@ export default async function DemandePage({
               {titreMessage}
             </h2>
 
-            {acceptee && coordonneesIncompletes(paiement) && (
+            {(acceptee || acompteRecu) && coordonneesIncompletes(paiement) && (
               <p className="mb-3 text-sm font-medium text-[#8B3017]">
                 Coordonnées de paiement incomplètes : complétez la table
                 payment_details dans Supabase avant d&apos;envoyer ce message.
-                Les passages entre crochets sont à remplacer.
+                Vérifiez le texte avant de l&apos;envoyer.
               </p>
             )}
 
-            {(refusee || annulee || (payee && !envoiAuto)) && (
+            {(refusee || annulee || ((payee || acompteRecu) && !envoiAuto)) && (
               <p className="mb-3 text-sm text-gray-600">
                 Rien n&apos;est envoyé automatiquement : envoyez ce message au
                 client (e-mail ou WhatsApp) après l&apos;avoir relu.
@@ -437,8 +476,8 @@ export default async function DemandePage({
 
             {annulee && etaitPayee && !plateforme && (
               <p className="mb-3 text-sm font-medium text-[#8B3017]">
-                Cette réservation avait été payée : réglez le remboursement avec
-                le client, selon la politique d&apos;annulation, et précisez-le
+                Un paiement avait été reçu : réglez le remboursement avec le
+                client, selon la politique d&apos;annulation, et précisez-le
                 dans le message.
               </p>
             )}
@@ -451,8 +490,6 @@ export default async function DemandePage({
             </p>
           </section>
         )}
-
-        
       </main>
     </>
   );

@@ -5,7 +5,8 @@ import {
   type MoyenPaiement,
   type OrigineDemande,
 } from "@/lib/reservations-types";
-import { finDeLaVeille, integralRequis } from "@/lib/acompte.ts";
+import { finDeLaVeille, integralRequis } from "@/lib/acompte";
+import { rappelSoldeDu } from "@/lib/rappels";
 
 export { LIBELLES_SOURCE } from "@/lib/blocages-types";
 
@@ -274,4 +275,40 @@ export async function annulerReclamationRappels(ids: string[]): Promise<void> {
     .update({ reminder_sent_at: null })
     .in("id", ids);
   if (error) console.error("Rappels : annulation du marquage impossible", error);
+}
+
+/** Réserve les rappels de solde à envoyer (un seul e-mail par réservation). */
+export async function reclamerRappelsSolde(
+  aujourdhui: string,
+): Promise<Demande[]> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("booking_requests")
+    .select(COLONNES)
+    .eq("status", "acompte_recu")
+    .gte("start_date", aujourdhui);
+  if (error) throw new Error(`Lecture des soldes impossible : ${error.message}`);
+
+  const ids = (data as Ligne[])
+    .map(versDemande)
+    .filter((d) => rappelSoldeDu(d, aujourdhui))
+    .map((d) => d.id);
+  if (ids.length === 0) return [];
+
+  const { data: reserves, error: erreur } = await admin
+    .from("booking_requests")
+    .update({ balance_reminder_sent_at: new Date().toISOString() })
+    .in("id", ids)
+    .or(`balance_reminder_sent_at.is.null,balance_reminder_sent_at.lt.${aujourdhui}T00:00:00Z`)
+    .select(COLONNES);
+  if (erreur) throw new Error(`Réservation des rappels impossible : ${erreur.message}`);
+  return (reserves as Ligne[]).map(versDemande);
+}
+
+export async function annulerReclamationSoldes(ids: string[]): Promise<void> {
+  const { error } = await createAdminClient()
+    .from("booking_requests")
+    .update({ balance_reminder_sent_at: null })
+    .in("id", ids);
+  if (error) console.error("Soldes : annulation du marquage impossible", error);
 }

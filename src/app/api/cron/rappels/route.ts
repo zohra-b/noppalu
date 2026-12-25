@@ -3,9 +3,14 @@ import { NextResponse } from "next/server";
 import { getBungalows } from "@/lib/data";
 import {
   annulerReclamationRappels,
+  annulerReclamationSoldes,
   reclamerRappels,
+  reclamerRappelsSolde,
 } from "@/lib/demandes";
-import { envoyerRappelArrivees } from "@/lib/emails-rappel";
+import {
+  envoyerRappelArrivees,
+  envoyerRappelSoldes,
+} from "@/lib/emails-rappel";
 import { RAPPEL_JOURS } from "@/lib/rappels";
 import { ajouterJours, aujourdhuiSenegal } from "@/lib/sejour";
 
@@ -29,28 +34,50 @@ export async function GET(req: Request) {
   }
 
   const aujourdhui = aujourdhuiSenegal();
-  const jusqua = ajouterJours(aujourdhui, RAPPEL_JOURS);
+  const studios = await getBungalows().catch(() => []);
+  const noms = new Map(studios.map((s) => [s.slug, s.nom]));
+  let echec = false;
 
-  let demandes;
+  // Les deux rappels sont indépendants : l'échec de l'un ne bloque pas l'autre
+  let arrivees = 0;
   try {
-    demandes = await reclamerRappels(aujourdhui, jusqua);
+    const demandes = await reclamerRappels(
+      aujourdhui,
+      ajouterJours(aujourdhui, RAPPEL_JOURS),
+    );
+    if (demandes.length > 0) {
+      try {
+        await envoyerRappelArrivees(demandes, noms, aujourdhui);
+        arrivees = demandes.length;
+      } catch (e) {
+        await annulerReclamationRappels(demandes.map((d) => d.id));
+        throw e;
+      }
+    }
   } catch (e) {
-    console.error("Rappels : lecture impossible", e);
-    return NextResponse.json({ error: "lecture_impossible" }, { status: 500 });
+    console.error("Rappels : arrivées en échec", e);
+    echec = true;
   }
 
-  if (demandes.length === 0) return NextResponse.json({ ok: true, rappeles: 0 });
-
+  let soldes = 0;
   try {
-    const studios = await getBungalows().catch(() => []);
-    const noms = new Map(studios.map((s) => [s.slug, s.nom]));
-    await envoyerRappelArrivees(demandes, noms, aujourdhui);
+    const demandes = await reclamerRappelsSolde(aujourdhui);
+    if (demandes.length > 0) {
+      try {
+        await envoyerRappelSoldes(demandes, noms, aujourdhui);
+        soldes = demandes.length;
+      } catch (e) {
+        await annulerReclamationSoldes(demandes.map((d) => d.id));
+        throw e;
+      }
+    }
   } catch (e) {
-    console.error("Rappels : échec de l'envoi", e);
-    // L'e-mail n'est pas parti : on remet les rappels à envoyer pour le lendemain
-    await annulerReclamationRappels(demandes.map((d) => d.id));
-    return NextResponse.json({ error: "envoi_echoue" }, { status: 500 });
+    console.error("Rappels : soldes en échec", e);
+    echec = true;
   }
 
-  return NextResponse.json({ ok: true, rappeles: demandes.length });
+  return NextResponse.json(
+    { ok: !echec, arrivees, soldes },
+    { status: echec ? 500 : 200 },
+  );
 }

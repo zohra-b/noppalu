@@ -1,6 +1,11 @@
 import { enEuros, formaterEuros, formaterFcfa } from "@/lib/monnaie";
 import { estPlateforme, type OrigineDemande } from "@/lib/reservations-types";
 import { ETABLISSEMENT as E, WHATSAPP_URL } from "@/lib/etablissement";
+import {
+  texteConfirmationAcompte,
+  texteReglement,
+  type Solde,
+} from "@/lib/messages-acompte-recu";
 
 export type CoordonneesMessage = {
   wave: string | null;
@@ -20,6 +25,8 @@ export type DonneesMessage = {
   paiement: CoordonneesMessage | null;
   origine: OrigineDemande;
   reservationPayee?: boolean; // utile pour le message d'annulation
+  integral?: boolean; // 100 % demandés (arrivée proche)
+  solde?: Solde | null; // acompte reçu, solde à régler
 };
 
 export type Message = { sujet: string; texte: string };
@@ -37,13 +44,13 @@ const LIEN_MAPS = E.mapsFiche;
 const LIEN_WHATSAPP = WHATSAPP_URL;
 
 const POLITIQUE_ANNULATION_FR =
-  "remboursement à 100 % si vous annulez 15 jours ou plus avant l'arrivée, à 50 % entre 14 et 8 jours avant, aucun remboursement à 7 jours ou moins.";
+  "remboursement de 100 % des sommes versées si vous annulez 15 jours ou plus avant l'arrivée, de 50 % entre 14 et 8 jours avant, aucun remboursement à 7 jours ou moins.";
 
 const POLITIQUE_ANNULATION_ES =
-  "reembolso del 100 % si cancela 15 días o más antes de la llegada, del 50 % entre 14 y 8 días antes, y ningún reembolso con 7 días o menos de antelación.";
+  "reembolso del 100 % de las cantidades abonadas si cancela 15 días o más antes de la llegada, del 50 % entre 14 y 8 días antes, y ningún reembolso con 7 días o menos de antelación.";
 
 const POLITIQUE_ANNULATION_EN =
-  "a 100% refund if you cancel 15 days or more before arrival, 50% between 14 and 8 days before, and no refund 7 days or less before arrival.";
+  "a 100% refund of the amounts paid if you cancel 15 days or more before arrival, 50% between 14 and 8 days before, and no refund 7 days or less before arrival.";
 
 function dateLongue(cle: string, locale: string): string {
   const [a, m, j] = cle.split("-").map(Number);
@@ -102,14 +109,8 @@ const fr: Generateur = {
         : `Merci pour votre réservation ! Le studio ${d.studio} est bien réservé du ${a} au ${dep} (${detailSejour(d)}). 🌴`;
 
     const reglement = plateforme
-    // ? `Montant du séjour : ${montant}, à régler à votre arrivée en espèces, ou à l'avance par l'un des moyens ci-dessous.`
       ? `Montant du séjour : ${montant}, à régler à l'avance par l'un des moyens ci-dessous.`
-      : `Montant du séjour : ${montant}, à régler en totalité sous 72 h.`;
-
-    const moyens = plateforme
-    // ? " "(espèces à l'arrivée, virement bancaire, Wave ou PayPal)"
-      ? "(virement bancaire, Wave ou PayPal)"
-      : "(virement bancaire, Wave ou PayPal)";
+      : texteReglement(locale, d.montantFcfa, d.arrivee, d.integral === true);
 
     const lignes = [
       salutation(d.nom, locale),
@@ -123,7 +124,7 @@ const fr: Generateur = {
       `– Virement bancaire : IBAN ${p?.iban ?? "[IBAN à indiquer]"}, titulaire ${p?.titulaire ?? "[titulaire à indiquer]"}. Merci d'indiquer en libellé le nom de la personne qui a effectué la réservation.`,
       `– PayPal : ${p?.paypal ?? "[adresse à indiquer]"}`,
       "",
-      `Merci de nous préciser le mode de paiement choisi ${moyens}. Si vous payez par virement, envoyez-nous aussi le justificatif.`,
+      "Merci de nous préciser le mode de paiement choisi (virement bancaire, Wave ou PayPal). Si vous payez par virement, envoyez-nous aussi le justificatif.",
       "",
     ];
 
@@ -155,7 +156,9 @@ const fr: Generateur = {
 
     const paragraphes = [
       salutation(d.nom, locale),
-      premier,
+      d.solde
+        ? texteConfirmationAcompte(locale, d.solde, d.arrivee, d.paiement)
+        : premier,
       `Studio ${d.studio}, du ${a} au ${dep} (${detailSejour(d)}). Arrivée à partir de 14 h, départ avant 11 h (bagagerie offerte).`,
       `Où nous trouver : ${ADRESSE}\n${LIEN_MAPS}`,
       "Un transfert depuis ou vers l'aéroport est possible sur demande : dites-nous simplement l'heure de votre vol.",
@@ -214,7 +217,7 @@ const fr: Generateur = {
       );
     } else {
       lignes.push(
-        `À ce jour, nous n'avons pas reçu le paiement relatif à votre ${objet}, que nous vous demandions de régler dans les 72 h suivant son acceptation.`,
+        `À ce jour, nous n'avons pas reçu le paiement relatif à votre ${objet} dans le délai indiqué.`,
         "",
         `Nous vous confirmons donc l'annulation de votre ${objet} pour le studio ${d.studio}, du ${a} au ${dep}. Les dates ont été libérées.`,
         "",
@@ -248,14 +251,8 @@ const es: Generateur = {
         : `¡Gracias por tu reserva! El estudio ${d.studio} está reservado del ${a} al ${dep} (${detailSejour(d)}). 🌴`;
 
     const reglement = plateforme
-    // ? `Importe de la estancia: ${montant}, a pagar a su llegada en efectivo, o por adelantado mediante uno de los medios siguientes.`
       ? `Importe total: ${montant}, a pagar por adelantado mediante uno de los medios siguientes.`
-      : `Importe total: ${montant}, a pagar en su totalidad en un plazo de 72 h.`;
-
-    const moyens = plateforme
-    //? "(en efectivo a la llegada, transferencia bancaria, Wave o PayPal)"
-      ? "(transferencia bancaria, Wave o PayPal)"
-      : "(transferencia bancaria, Wave o PayPal)";
+      : texteReglement(locale, d.montantFcfa, d.arrivee, d.integral === true);
 
     const lignes = [
       salutation(d.nom, locale),
@@ -269,7 +266,7 @@ const es: Generateur = {
       `– Transferencia bancaria : IBAN ${p?.iban ?? "[IBAN a indicar]"}, titular ${p?.titulaire ?? "[titular a indicar]"}. Por favor, indica en el concepto el nombre de la persona que realizó la solicitud.`,
       `– PayPal : ${p?.paypal ?? "[dirección a indicar]"}`,
       "",
-      `Por favor, indícanos el método de pago que has elegido ${moyens}. Si pagas mediante transferencia, envíanos el comprobante.`,
+      "Por favor, indícanos el método de pago que has elegido (transferencia bancaria, Wave o PayPal). Si pagas mediante transferencia, envíanos el comprobante.",
       "",
     ];
 
@@ -300,7 +297,9 @@ const es: Generateur = {
 
     const paragraphes = [
       salutation(d.nom, locale),
-      premier,
+      d.solde
+        ? texteConfirmationAcompte(locale, d.solde, d.arrivee, d.paiement)
+        : premier,
       `Estudio ${d.studio}, del ${a} al ${dep} (${detailSejour(d)}). Llegada a partir de las 14:00, salida antes de las 11:00 (consigna de equipaje gratuita).`,
       `Dónde encontrarnos : ${ADRESSE}\n${LIEN_MAPS}`,
       "El traslado desde o hacia el aeropuerto es posible bajo petición: solo díganos la hora de su vuelo.",
@@ -326,7 +325,7 @@ const es: Generateur = {
       "",
       `Gracias por su solicitud de estancia en el estudio ${d.studio}, del ${a} al ${dep}. Desafortunadamente, no podemos darles curso: nuestros estudios no están disponibles en esas fechas.`,
       "",
-     "Si tiene flexibilidad en las fechas o le interesa otro estudio, simplemente responda a este mensaje y estaremos encantados de estudiar las opciones disponibles.",
+      "Si tiene flexibilidad en las fechas o le interesa otro estudio, simplemente responda a este mensaje y estaremos encantados de estudiar las opciones disponibles.",
       "",
       "¡Hasta pronto !",
       "El equipo de Casa Noppalu",
@@ -346,7 +345,7 @@ const es: Generateur = {
 
     if (plateforme) {
       lignes.push(
-        `Te confirmamos la cancelación de tu reserva para el estudio ${d.studio}, del ${a} al ${dep}. Estas fechas vuelven a estar disponibles`,
+        `Te confirmamos la cancelación de tu reserva para el estudio ${d.studio}, del ${a} al ${dep}. Estas fechas vuelven a estar disponibles.`,
         "",
       );
     } else if (payee) {
@@ -358,7 +357,7 @@ const es: Generateur = {
       );
     } else {
       lignes.push(
-        `Hasta la fecha, no hemos recibido el pago correspondiente a su ${objet}, que se tenía que pagar en un plazo de 72 horas desde su aceptación.`,
+        `Hasta la fecha, no hemos recibido el pago correspondiente a su ${objet} dentro del plazo indicado.`,
         "",
         `Por lo tanto, le confirmamos la cancelación de su ${objet} para el estudio ${d.studio}, del ${a} al ${dep}. Estas fechas vuelven a estar disponibles.`,
         "",
@@ -392,14 +391,8 @@ const en: Generateur = {
         : `Thank you for your booking! The studio ${d.studio} is successfully booked from ${a} to ${dep} (${detailSejour(d)}). 🌴`;
 
     const reglement = plateforme
-    //? `Total amount: ${montant}, to be paid upon arrival in cash, or in advance via one of the methods below.`
       ? `Total amount: ${montant}, to be paid in advance via one of the methods below.`
-      : `Total amount: ${montant}, to be paid in full within 72 hours.`;
-
-    const moyens = plateforme
-    // ? "(cash upon arrival, bank transfer, Wave or PayPal)"
-      ? "(bank transfer, Wave or PayPal)"
-      : "(bank transfer, Wave or PayPal)";
+      : texteReglement(locale, d.montantFcfa, d.arrivee, d.integral === true);
 
     const lignes = [
       salutation(d.nom, locale),
@@ -413,7 +406,7 @@ const en: Generateur = {
       `– Bank transfer : IBAN ${p?.iban ?? "[IBAN to be indicated]"}, account holder ${p?.titulaire ?? "[holder to be indicated]"}. Please indicate the name used for the booking in the payment reference.`,
       `– PayPal : ${p?.paypal ?? "[address to be indicated]"}`,
       "",
-      `Please let us know which payment method you have chosen ${moyens}. If you pay by bank transfer, please also send us the receipt.`,
+      "Please let us know which payment method you have chosen (bank transfer, Wave or PayPal). If you pay by bank transfer, please also send us the receipt.",
       "",
     ];
 
@@ -444,7 +437,9 @@ const en: Generateur = {
 
     const paragraphes = [
       salutation(d.nom, locale),
-      premier,
+      d.solde
+        ? texteConfirmationAcompte(locale, d.solde, d.arrivee, d.paiement)
+        : premier,
       `Studio ${d.studio}, from ${a} to ${dep} (${detailSejour(d)}). Arrival from 2:00 PM, departure before 11:00 AM (free luggage storage).`,
       `Where to find us: ${ADRESSE}\n${LIEN_MAPS}`,
       "Airport transfer to or from the airport is available upon request: just let us know your flight time.",
@@ -502,7 +497,7 @@ const en: Generateur = {
       );
     } else {
       lignes.push(
-        `We have not yet received payment for your ${objet}, which was due within 72 hours of acceptance of your booking request.`,
+        `We have not yet received payment for your ${objet} within the requested time.`,
         "",
         `We therefore confirm the cancellation of your ${objet} for studio ${d.studio}, from ${a} to ${dep}. These dates are now available again.`,
         "",

@@ -55,7 +55,11 @@ async function envoyerEtNoter(demande: Demande): Promise<boolean> {
   if (envoye) {
     const { error } = await createAdminClient()
       .from("booking_requests")
-      .update({ confirmation_sent_at: new Date().toISOString() })
+      .update({
+        [demande.statut === "acompte_recu"
+          ? "deposit_confirmation_sent_at"
+          : "confirmation_sent_at"]: new Date().toISOString(),
+      })
       .eq("id", demande.id);
     if (error) console.error("Admin : envoi non noté", error);
   }
@@ -125,13 +129,23 @@ export async function traiterDemande(
             : null,
         })
         .eq("id", id)
-        .in("status", ["acceptee", "en_attente_paiement","acompte_recu"])
+        .in("status", ["acceptee", "en_attente_paiement"])
         .select("id");
       if (error) return { erreur: messageErreur(error) };
       if (!data || data.length === 0) {
         return { erreur: "Cette demande a déjà été traitée. Rechargez la page." };
       }
-      ok = "Acompte enregistré.";
+            const apres = await getDemande(id);
+      if (apres && confirmationAutomatique(apres.origine, apres.email)) {
+        if (await envoyerEtNoter(apres)) {
+          ok = "Acompte enregistré. La confirmation a été envoyée au client.";
+        } else {
+          attention =
+            "Acompte enregistré, mais l'e-mail n'a pas pu être envoyé. Utilisez « Renvoyer la confirmation ».";
+        }
+      } else {
+        ok = "Acompte enregistré. Envoyez le message préparé sur cette page.";
+      }
     } else if (action === "payee") {
       const moyenBrut = String(formData.get("moyen") ?? "");
       const moyen = (MOYENS_PAIEMENT as string[]).includes(moyenBrut)
@@ -146,7 +160,7 @@ export async function traiterDemande(
           payment_method: moyen,
         })
         .eq("id", id)
-        .in("status", ["acceptee", "en_attente_paiement"])
+        .in("status", ["acceptee", "en_attente_paiement", "acompte_recu"])
         .select("id");
       if (error) return { erreur: messageErreur(error) };
       if (!data || data.length === 0) {
@@ -168,7 +182,7 @@ export async function traiterDemande(
     } else {
       // renvoyer
       const demande = await getDemande(id);
-      if (!demande || demande.statut !== "payee") {
+      if (!demande || !["payee", "acompte_recu"].includes(demande.statut)) {
         return {
           erreur: "Seule une demande payée peut recevoir la confirmation.",
         };

@@ -5,9 +5,10 @@ import {
   formaterDateCourte,
   getDemandes,
   pluriel,
+  type Demande,
 } from "@/lib/demandes";
 import { formaterFcfa } from "@/lib/monnaie";
-import { arriveesProches } from "@/lib/rappels";
+import { arriveesProches, soldesARappeler } from "@/lib/rappels";
 import { LIBELLES_ORIGINE } from "@/lib/reservations-types";
 import { aujourdhuiSenegal, nombreNuits } from "@/lib/sejour";
 import { getAdmin } from "@/lib/supabase/session";
@@ -15,6 +16,11 @@ import EnteteAdmin from "./EnteteAdmin";
 import FormulaireConnexion from "./FormulaireConnexion";
 
 const JOURS = ["Aujourd'hui", "Demain", "Après-demain"];
+
+const reste = (d: Demande) =>
+  d.estimation !== null && d.acompte !== null
+    ? Math.max(0, d.estimation - d.acompte)
+    : null;
 
 export default async function AdminPage() {
   const admin = await getAdmin();
@@ -46,10 +52,14 @@ export default async function AdminPage() {
   const nouvelles = demandes?.filter((d) => d.statut === "nouvelle").length ?? 0;
   const aEncaisser =
     demandes?.filter(
-      (d) => d.statut === "acceptee" || d.statut === "en_attente_paiement",
+      (d) =>
+        d.statut === "acceptee" ||
+        d.statut === "en_attente_paiement" ||
+        d.statut === "acompte_recu",
     ).length ?? 0;
   const enRetard = demandes?.filter((d) => delaiDepasse(d)).length ?? 0;
   const arrivees = demandes ? arriveesProches(demandes, aujourdhui) : [];
+  const soldes = demandes ? soldesARappeler(demandes, aujourdhui) : [];
 
   return (
     <>
@@ -58,6 +68,40 @@ export default async function AdminPage() {
         <h1 className="mb-6 font-serif text-2xl font-semibold text-green">
           Tableau de bord
         </h1>
+
+        {soldes.length > 0 && (
+          <section className="mb-6">
+            <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-gray-600">
+              Soldes à rappeler
+            </h2>
+            <ul className="space-y-2">
+              {soldes.map((d) => {
+                const r = reste(d);
+                return (
+                  <li key={d.id}>
+                    <Link
+                      href={`/admin/demandes/${d.id}`}
+                      className="block rounded-lg border border-[#8B3017] bg-[#FFFEF6] p-3 shadow-sm transition-colors hover:bg-white"
+                    >
+                      <span className="block font-semibold text-green">
+                        {noms.get(d.studioSlug) ?? d.studioSlug}
+                      </span>
+                      <span className="block text-sm">
+                        {d.nom ?? "Client sans nom"} · arrivée le{" "}
+                        {formaterDateCourte(d.arrivee)}
+                      </span>
+                      {r !== null && (
+                        <span className="block text-sm font-medium text-[#8B3017]">
+                          Solde : {formaterFcfa(r)}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
 
         {demandes !== null && (
           <section className="mb-6">
@@ -72,6 +116,7 @@ export default async function AdminPage() {
               <ul className="space-y-2">
                 {arrivees.map((d) => {
                   const delai = nombreNuits(aujourdhui, d.arrivee);
+                  const du = d.statut === "acompte_recu" ? reste(d) : d.estimation;
                   return (
                     <li key={d.id}>
                       <Link
@@ -102,10 +147,10 @@ export default async function AdminPage() {
                         </span>
                         {d.statut !== "payee" && (
                           <span className="block text-sm font-medium text-[#8B3017]">
-                            À encaisser
-                            {d.estimation !== null
-                              ? ` : ${formaterFcfa(d.estimation)}`
-                              : ""}
+                            {d.statut === "acompte_recu"
+                              ? "Solde à encaisser"
+                              : "À encaisser"}
+                            {du !== null ? ` : ${formaterFcfa(du)}` : ""}
                           </span>
                         )}
                       </Link>
@@ -157,14 +202,14 @@ export default async function AdminPage() {
               </span>
             </Link>
           </li>
-                    <li>
+          <li>
             <Link
               href="/admin/reglages"
               className="block rounded-lg bg-[#FFFEF6] p-5 shadow-sm transition-colors hover:bg-white"
             >
               <span className="block font-semibold text-green">Réglages</span>
               <span className="block text-sm text-gray-600">
-                  Studios, tarifs, services et conditions.
+                Studios, tarifs, services et conditions.
               </span>
             </Link>
           </li>

@@ -122,6 +122,13 @@ export default function BoutonsDemande({
             >
               {statut === "acompte_recu" ? "Solde reçu" : "Totalité reçue"}
             </button>
+
+            {statut === "acompte_recu" && envoiAuto && (
+              <button type="submit" name="action" value="renvoyer" disabled={enCours} className={SECONDAIRE}>
+                Renvoyer la confirmation
+              </button>
+            )}
+
             <button
               type="submit"
               name="action"

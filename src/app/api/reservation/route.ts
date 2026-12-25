@@ -71,7 +71,7 @@ const TEXTES_CONFIRMATION: Record<
     pasReservation:
       "Il s'agit d'une demande, pas encore d'une réservation : les dates ne sont pas bloquées tant que nous ne vous avons pas confirmé la disponibilité.",
     annulation:
-      "Si votre demande est acceptée, nous vous adresserons une confirmation accompagnée d'une demande de paiement sous 72h afin dque votre réservation soit définitive. En cas d'annulation : remboursement à 100 % si vous annulez 15 jours ou plus avant l'arrivée, à 50 % entre 14 et 8 jours avant, aucun remboursement à 7 jours ou moins.",
+      "Si votre demande est acceptée, un acompte de 30 % vous sera demandé sous 72 h, puis le solde au plus tard la veille de l'arrivée. À 3 jours ou moins de l'arrivée, le règlement intégral est demandé, au plus tard la veille. En cas d'annulation : remboursement de 100 % des sommes versées 15 jours ou plus avant l'arrivée, de 50 % entre 14 et 8 jours avant, aucun remboursement à 7 jours ou moins.",
     correction:
       "Une information est incorrecte, ou vous souhaitez préciser quelque chose ? Répondez simplement à cet e-mail.",
     signature: "À bientôt,\nL'équipe de Casa Noppalu",
@@ -97,7 +97,7 @@ const TEXTES_CONFIRMATION: Record<
     pasReservation:
       "This is a request, not yet a booking. Your dates are not blocked until we confirm availability.",
     annulation:
-      "If your request is accepted, we will send you a confirmation and payment instructions. Full payment is required within 72 hours of acceptance to finalize your booking.Cancellation policy: 100% refund for cancellations made 15 days or more before arrival; 50% refund for cancellations made 8–14 days before arrival; no refund for cancellations made 7 days or less before arrival.",
+      "If your request is accepted, a 30% deposit is due within 72 hours, and the balance no later than the day before arrival. 3 days or less before arrival, full payment is required, no later than the day before. Cancellation policy: 100% refund of the amounts paid 15 days or more before arrival; 50% between 14 and 8 days before; no refund 7 days or less before arrival.",
     correction:
       "If any information is incorrect, or you would like to clarify anything, simply reply to this email.",
     signature: "See you soon,\nThe Casa Noppalu team",
@@ -123,7 +123,7 @@ const TEXTES_CONFIRMATION: Record<
     pasReservation:
       "Se trata de una solicitud, no de una reserva: las fechas no están bloqueadas hasta que le confirmemos la disponibilidad.",
     annulation:
-      "Si su solicitud es aceptada, le enviaremos una confirmación acompañada de una solicitud de pago en un plazo de 72h para que su reserva sea definitiva. En caso de cancelación: reembolso del 100 % si cancela 15 días o más antes de la llegada, del 50 % entre 14 y 8 días antes, ningún reembolso a 7 días o menos.",
+      "Si su solicitud es aceptada, deberá abonar un anticipo del 30 % en un plazo de 72 horas. El importe restante deberá pagarse, como máximo, el día anterior a la llegada. Si la reserva se realiza con 3 días o menos de antelación, se exigirá el pago íntegro, como máximo, el día anterior a la llegada. En caso de cancelación, se reembolsará el 100 % de las cantidades abonadas si se cancela con 15 días o más de antelación, el 50 % si se cancela entre 14 y 8 días antes de la llegada y no habrá reembolso si se cancela con 7 días o menos de antelación.",
     correction:
       "¿Hay alguna información incorrecta o desea precisar algo? Simplemente responda a este correo electrónico.",
     signature: "Hasta pronto,\nEl equipo de Casa Noppalu",

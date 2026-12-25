@@ -98,7 +98,7 @@ export async function modifierDatesReservation(
     const demande = await getDemande(id);
     if (!demande) return { erreur: "Demande introuvable." };
     if (
-      !["acceptee", "en_attente_paiement", "payee"].includes(demande.statut)
+      !["acceptee", "en_attente_paiement", "acompte_recu", "payee"].includes(demande.statut)
     ) {
       return {
         erreur: "Cette réservation ne peut plus être modifiée. Rechargez la page.",
@@ -128,7 +128,7 @@ export async function modifierDatesReservation(
 
     const attention =
       montantChange && montant !== null
-        ? `Le montant est passé de ${demande.estimation !== null ? formaterFcfa(demande.estimation) : "non renseigné"} à ${formaterFcfa(montant)} : précisez-le au client${demande.statut === "payee" ? " (différence à payer ou à rembourser)" : ""}.`
+        ? `Le montant est passé de ${demande.estimation !== null ? formaterFcfa(demande.estimation) : "non renseigné"} à ${formaterFcfa(montant)} : précisez-le au client${demande.statut === "payee" || demande.statut === "acompte_recu" ? " (différence à payer ou à rembourser)" : ""}.`
         : undefined;
 
     return {

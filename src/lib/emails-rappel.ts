@@ -11,11 +11,52 @@ const JOURS = ["Aujourd'hui", "Demain", "Après-demain"];
 const echapper = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** Envoie le récapitulatif des arrivées proches. Lève une erreur si l'envoi échoue. */
-export async function envoyerRappelArrivees(
-  demandes: Demande[],
+const reste = (d: Demande) =>
+  d.estimation !== null && d.acompte !== null
+    ? formaterMontantDouble(Math.max(0, d.estimation - d.acompte))
+    : null;
+
+// Un bloc de lignes par réservation ; la dernière ligne est l'adresse de la fiche
+function bloc(
+  d: Demande,
   noms: Map<string, string>,
   aujourdhui: string,
+): string[] {
+  const delai = nombreNuits(aujourdhui, d.arrivee);
+  const quand = JOURS[delai] ?? formaterDateCourte(d.arrivee);
+  const studio = noms.get(d.studioSlug) ?? d.studioSlug;
+
+  const lignes = [
+    `${quand.toUpperCase()} : ${studio}`,
+    `Du ${formaterDateCourte(d.arrivee)} au ${formaterDateCourte(d.depart)} (${pluriel(nombreNuits(d.arrivee, d.depart), "nuit")})`,
+    [
+      d.nom ?? "Client sans nom",
+      d.voyageurs ? pluriel(d.voyageurs, "voyageur") : null,
+      LIBELLES_ORIGINE[d.origine],
+    ]
+      .filter(Boolean)
+      .join(" · "),
+  ];
+
+  const contact = [d.telephone, d.email].filter(Boolean).join(" · ");
+  if (contact) lignes.push(contact);
+
+  if (d.statut === "acompte_recu") {
+    const r = reste(d);
+    lignes.push(`Solde à encaisser${r ? ` : ${r}` : ""}`);
+  } else if (d.statut !== "payee") {
+    lignes.push(
+      `À encaisser${d.estimation !== null ? ` : ${formaterMontantDouble(d.estimation)}` : ""}`,
+    );
+  }
+  lignes.push(`${SITE}/admin/demandes/${d.id}`);
+  return lignes;
+}
+
+async function envoyer(
+  sujet: string,
+  intro: string,
+  blocs: string[][],
 ): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL;
@@ -24,40 +65,7 @@ export async function envoyerRappelArrivees(
     throw new Error("Variables d'environnement d'e-mail manquantes");
   }
 
-  // Un bloc de lignes par arrivée ; la dernière ligne est l'adresse de la fiche
-  const blocs = demandes.map((d) => {
-    const delai = nombreNuits(aujourdhui, d.arrivee);
-    const quand = JOURS[delai] ?? formaterDateCourte(d.arrivee);
-    const studio = noms.get(d.studioSlug) ?? d.studioSlug;
-
-    const lignes = [
-      `${quand.toUpperCase()} : ${studio}`,
-      `Du ${formaterDateCourte(d.arrivee)} au ${formaterDateCourte(d.depart)} (${pluriel(nombreNuits(d.arrivee, d.depart), "nuit")})`,
-      [
-        d.nom ?? "Client sans nom",
-        d.voyageurs ? pluriel(d.voyageurs, "voyageur") : null,
-        LIBELLES_ORIGINE[d.origine],
-      ]
-        .filter(Boolean)
-        .join(" · "),
-    ];
-
-    const contact = [d.telephone, d.email].filter(Boolean).join(" · ");
-    if (contact) lignes.push(contact);
-
-    if (d.statut !== "payee") {
-      lignes.push(
-        `À encaisser${d.estimation !== null ? ` : ${formaterMontantDouble(d.estimation)}` : ""}`,
-      );
-    }
-    lignes.push(`${SITE}/admin/demandes/${d.id}`);
-    return lignes;
-  });
-
-  const sujet = `Casa Noppalu - Rappel : ${pluriel(demandes.length, "arrivée")} dans les 48 h`;
-  const intro = "Arrivées dans les prochaines 48 h :";
-
-  const texte = [intro, "", ...blocs.map((l) => l.join("\n")).flatMap((b) => [b, ""])]
+  const texte = [intro, "", ...blocs.flatMap((l) => [l.join("\n"), ""])]
     .join("\n")
     .trimEnd();
 
@@ -79,4 +87,30 @@ export async function envoyerRappelArrivees(
     html,
   });
   if (error) throw error;
+}
+
+/** Envoie le récapitulatif des arrivées proches. Lève une erreur si l'envoi échoue. */
+export async function envoyerRappelArrivees(
+  demandes: Demande[],
+  noms: Map<string, string>,
+  aujourdhui: string,
+): Promise<void> {
+  await envoyer(
+    `Casa Noppalu - Rappel : ${pluriel(demandes.length, "arrivée")} dans les 48 h`,
+    "Arrivées dans les prochaines 48 h :",
+    demandes.map((d) => bloc(d, noms, aujourdhui)),
+  );
+}
+
+/** Te prévient des soldes à réclamer (rien n'est envoyé au client). */
+export async function envoyerRappelSoldes(
+  demandes: Demande[],
+  noms: Map<string, string>,
+  aujourdhui: string,
+): Promise<void> {
+  await envoyer(
+    `Casa Noppalu - ${pluriel(demandes.length, "solde")} à rappeler`,
+    "Ouvre la fiche pour envoyer le rappel préparé au client :",
+    demandes.map((d) => bloc(d, noms, aujourdhui)),
+  );
 }

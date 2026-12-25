@@ -4,6 +4,7 @@ import type { Demande } from "@/lib/demandes";
 import { messageConfirmation } from "@/lib/messages-demande";
 import { confirmationAutomatique } from "@/lib/reservations-types";
 import { nombreNuits } from "@/lib/sejour";
+import { getCoordonneesPaiement } from "@/lib/paiement";
 
 /**
  * Envoie la confirmation de réservation au client. Renvoie true si l'envoi a réussi.
@@ -27,6 +28,15 @@ export async function envoyerConfirmationPaiement(
   }
 
   try {
+    const solde =
+      demande.statut === "acompte_recu" &&
+      demande.acompte !== null &&
+      demande.estimation !== null
+        ? { acompte: demande.acompte, reste: demande.estimation - demande.acompte }
+        : null;
+
+    const paiement = solde ? await getCoordonneesPaiement() : null;
+
     const m = messageConfirmation(
       {
         nom: demande.nom,
@@ -36,7 +46,8 @@ export async function envoyerConfirmationPaiement(
         nuits: nombreNuits(demande.arrivee, demande.depart),
         voyageurs: demande.voyageurs,
         montantFcfa: null,
-        paiement: null,
+        paiement,
+        solde,
         origine: demande.origine,
       },
       demande.langue,
